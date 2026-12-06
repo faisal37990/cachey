@@ -8,11 +8,14 @@ def cost(nbytes, time):
 
 
 def memo_key(args, kwargs):
-    result = (args, frozenset(list(kwargs.items())))
     try:
+        result = (args, frozenset(kwargs.items()))
         hash(result)
     except TypeError:
-        result = tuple(map(id, args)), str(kwargs)
+        result = (
+            tuple(map(id, args)),
+            frozenset((k, id(v)) for k, v in kwargs.items()),
+        )
     return result
 
 

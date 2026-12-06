@@ -96,6 +96,30 @@ def test_memoize():
     assert list(c.data.values()) == [2]
 
 
+def test_memoize_unhashable_kwargs():
+    c = Cache(available_bytes=1e9)
+
+    calls = [0]
+
+    @c.memoize
+    def combine(x, y):
+        calls[0] += 1
+        sleep(0.01)
+        return sum(x) + sum(y.values())
+
+    data = [1, 2, 3]
+    mapping = {'a': 4, 'b': 5}
+
+    assert combine(x=data, y=mapping) == 15
+    assert calls[0] == 1
+    assert combine(y=mapping, x=data) == 15
+    assert calls[0] == 1
+
+    other = [1, 2, 3]
+    assert combine(x=other, y=mapping) == 15
+    assert calls[0] == 2
+
+
 def test_callbacks():
     hit_flag = [False]
 
